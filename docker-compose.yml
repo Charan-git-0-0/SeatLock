@@ -1,0 +1,61 @@
+﻿version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: ticket_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:password@db:5432/ticketdb
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: super-secret-jwt-key-change-in-production
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+    volumes:
+      - .:/app
+    networks:
+      - ticket_net
+
+  db:
+    image: postgres:15-alpine
+    container_name: ticket_db
+    environment:
+      POSTGRES_DB: ticketdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ticketdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ticket_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: ticket_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - ticket_net
+
+volumes:
+  pgdata:
+
+networks:
+  ticket_net:
+    driver: bridge
