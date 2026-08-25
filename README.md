@@ -3,12 +3,6 @@
 A high-concurrency ticket booking backend built with **FastAPI**, **PostgreSQL**, **Redis**, and **Docker**.  
 Designed to handle hundreds of simultaneous booking requests without overselling — using database row locking and an intelligent caching layer.
 
-## Resume Bullets
-
-- Built high-concurrency ticket booking API using FastAPI + PostgreSQL, handling 300+ simultaneous booking requests without overselling
-- Engineered Redis cache layer for seat availability lookups, reducing DB queries by 80% and response time from 12ms to 2.1ms
-- Implemented `SELECT ... FOR UPDATE` row locking in ACID transactions, achieving 100% inventory accuracy under concurrent load
-
 ---
 
 ## Architecture
